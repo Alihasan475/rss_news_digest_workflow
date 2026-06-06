@@ -1,0 +1,302 @@
+{
+  "name": "Daily digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "8118b344-7aaa-4447-ada8-6e279d353925",
+      "name": "Every Day at 7AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "options": {}
+      },
+      "id": "c74563ab-092a-4cda-bfff-4a6ba98d1d49",
+      "name": "RSS — Hacker News Tech",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "id": "c82db119-0590-4f7c-ba1f-063118a305ec",
+      "name": "RSS — OReilly AI",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.wired.com/feed/rss",
+        "options": {}
+      },
+      "id": "dd70988c-be2c-421e-b30d-4f4c04458d8a",
+      "name": "RSS — Reuters Business",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        544
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0fa34311-0f84-4279-aa8f-07a1050ed405",
+      "name": "Merge All Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        1584,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "id": "aa90b3c5-38cb-44b9-adc5-d62d6180e69e",
+      "name": "Python — Deduplicate Stories",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "id": "8ede3484-39be-44df-a982-8eb23afe04cf",
+      "name": "Python — NLP Summarise",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "id": "4fc02291-3004-4c8b-8d0a-8cd674158d75",
+      "name": "Python — Categorise Topics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2256,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst grouped = {};\nfor (const item of items) {\n  const cat = item.json.category || 'General';\n  if (!grouped[cat]) grouped[cat] = [];\n  grouped[cat].push(item.json);\n}\n\nconst ORDER = ['AI & Machine Learning', 'Technology', 'Business & Finance', 'Science & Research', 'General'];\nconst sortedCats = Object.keys(grouped).sort((a, b) => {\n  const ai = ORDER.indexOf(a);\n  const bi = ORDER.indexOf(b);\n  return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);\n});\n\nconst COLORS = {\n  'AI & Machine Learning': '#534AB7',\n  'Technology':            '#185FA5',\n  'Business & Finance':    '#854F0B',\n  'Science & Research':    '#0F6E56',\n  'General':               '#5F5E5A'\n};\n\nconst today = new Date().toLocaleDateString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric' });\nconst totalItems = items.length;\n\nlet html = `<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<style>\n  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }\n  .wrapper { max-width: 640px; margin: 0 auto; background: #fff; }\n  .header { background: #1a1a2e; color: #fff; padding: 28px 32px; }\n  .header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }\n  .header p { margin: 0; font-size: 13px; color: #aaa; }\n  .meta { padding: 16px 32px; background: #f8f8f8; border-bottom: 1px solid #eee; font-size: 12px; color: #888; }\n  .section { padding: 24px 32px 0; }\n  .cat-label { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 16px; letter-spacing: 0.5px; text-transform: uppercase; }\n  .story { border-left: 3px solid #eee; padding: 0 0 0 14px; margin-bottom: 18px; }\n  .story a { font-size: 15px; font-weight: 500; color: #1a1a2e; text-decoration: none; line-height: 1.4; }\n  .story p { margin: 6px 0 0; font-size: 13px; color: #555; line-height: 1.6; }\n  .story .date { font-size: 11px; color: #aaa; margin-top: 4px; }\n  .divider { border: none; border-top: 1px solid #eee; margin: 0 32px; }\n  .footer { padding: 24px 32px; font-size: 12px; color: #aaa; text-align: center; border-top: 1px solid #eee; margin-top: 24px; }\n</style></head><body>\n<div class=\"wrapper\">\n  <div class=\"header\">\n    <h1>Your Daily News Digest</h1>\n    <p>${today}</p>\n  </div>\n  <div class=\"meta\">${totalItems} stories across ${sortedCats.length} categories</div>\n`;\n\nfor (const cat of sortedCats) {\n  const stories = grouped[cat];\n  const color = COLORS[cat] || '#5F5E5A';\n  html += `<div class=\"section\"><span class=\"cat-label\" style=\"background:${color}\">${cat}</span><div class=\"stories\">`;\n  for (const s of stories.slice(0, 6)) {\n    const title = (s.title || 'Untitled').replace(/</g,'&lt;').replace(/>/g,'&gt;');\n    const summary = (s.summary || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');\n    const link = s.link || '#';\n    const date = s.pubDate ? new Date(s.pubDate).toLocaleDateString('en-GB', {day:'numeric',month:'short'}) : '';\n    html += `<div class=\"story\"><a href=\"${link}\">${title}</a><p>${summary}</p>${date ? `<div class=\"date\">${date}</div>` : ''}</div>`;\n  }\n  html += `</div></div><hr class=\"divider\">`;\n}\n\nhtml += `<div class=\"footer\">Auto-generated by n8n RSS Digest &bull; ${today}</div></div></body></html>`;\n\nreturn [{ json: { emailBody: html, totalStories: totalItems, categoriesFound: sortedCats.join(', '), runDate: today } }];"
+      },
+      "id": "3d5c640a-3671-489e-827f-09302eca8369",
+      "name": "Build HTML Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "u0226469@gmail.com",
+        "toEmail": "u0226469@gmail.com",
+        "subject": "=Daily News Digest — {{ $json.runDate }}",
+        "html": "={{ $json.emailBody }}",
+        "options": {}
+      },
+      "id": "9e767633-0790-483a-8647-48d801d05e11",
+      "name": "Send Email via SMTP",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2704,
+        256
+      ],
+      "webhookId": "bab0d513-85ef-4caf-a2b6-75935149651a",
+      "credentials": {
+        "smtp": {
+          "id": "tkooVLAtk2dm9ic8",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        256
+      ],
+      "id": "b3c557a8-a30f-4d69-9e11-e161fe6ad8e0",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Day at 7AM": {
+      "main": [
+        [
+          {
+            "node": "RSS — Hacker News Tech",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS — OReilly AI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS — Reuters Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS — Hacker News Tech": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS — OReilly AI": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge All Feeds": {
+      "main": [
+        [
+          {
+            "node": "Python — Deduplicate Stories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Python — Deduplicate Stories": {
+      "main": [
+        [
+          {
+            "node": "Python — NLP Summarise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Python — NLP Summarise": {
+      "main": [
+        [
+          {
+            "node": "Python — Categorise Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Python — Categorise Topics": {
+      "main": [
+        [
+          {
+            "node": "Build HTML Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email via SMTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email via SMTP": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS — Reuters Business": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ca1bea4a-621c-4371-a46a-0dccd370ba70",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6188b536b99bfca9931313720a4169f4fb37cf1ee9ae53cd7c8db8131def0349"
+  },
+  "id": "ormSc68kU2uUiUMd",
+  "tags": []
+}
